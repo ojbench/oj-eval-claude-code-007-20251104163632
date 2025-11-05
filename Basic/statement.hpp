@@ -69,7 +69,7 @@ public:
  * controlling the operation of the interpreter.
  */
 
-    virtual void execute(EvalState &state, Program &program) = 0;
+    virtual void execute(EvalState &state, Program &program, int &currentLine) = 0;
 
 };
 
@@ -84,5 +84,121 @@ public:
  * an Expression object), the class implementation must also
  * specify its own destructor method to free that memory.
  */
+
+/*
+ * Class: RemStatement
+ * -------------------
+ * This subclass represents a REM statement.
+ */
+
+class RemStatement : public Statement {
+
+public:
+    RemStatement(const std::string& comment);
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    std::string comment;
+};
+
+/*
+ * Class: LetStatement
+ * -------------------
+ * This subclass represents a LET statement.
+ */
+
+class LetStatement : public Statement {
+
+public:
+    LetStatement(const std::string& var, Expression *exp);
+    virtual ~LetStatement();
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    std::string var;
+    Expression *exp;
+};
+
+/*
+ * Class: PrintStatement
+ * ---------------------
+ * This subclass represents a PRINT statement.
+ */
+
+class PrintStatement : public Statement {
+
+public:
+    PrintStatement(Expression *exp);
+    virtual ~PrintStatement();
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    Expression *exp;
+};
+
+/*
+ * Class: InputStatement
+ * ---------------------
+ * This subclass represents an INPUT statement.
+ */
+
+class InputStatement : public Statement {
+
+public:
+    InputStatement(const std::string& var);
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    std::string var;
+};
+
+/*
+ * Class: EndStatement
+ * -------------------
+ * This subclass represents an END statement.
+ */
+
+class EndStatement : public Statement {
+
+public:
+    EndStatement();
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+};
+
+/*
+ * Class: GotoStatement
+ * --------------------
+ * This subclass represents a GOTO statement.
+ */
+
+class GotoStatement : public Statement {
+
+public:
+    GotoStatement(int lineNumber);
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    int lineNumber;
+};
+
+/*
+ * Class: IfStatement
+ * ------------------
+ * This subclass represents an IF statement.
+ */
+
+class IfStatement : public Statement {
+
+public:
+    IfStatement(Expression *exp1, const std::string& op, Expression *exp2, int lineNumber);
+    virtual ~IfStatement();
+    virtual void execute(EvalState &state, Program &program, int &currentLine);
+
+private:
+    Expression *exp1;
+    std::string op;
+    Expression *exp2;
+    int lineNumber;
+};
 
 #endif
