@@ -57,9 +57,38 @@ void PrintStatement::execute(EvalState &state, Program &program, int &currentLin
 InputStatement::InputStatement(const std::string& var) : var(var) {}
 
 void InputStatement::execute(EvalState &state, Program &program, int &currentLine) {
-    int value;
-    std::cin >> value;
-    state.setValue(var, value);
+    std::cout << "? ";
+    std::string input;
+    std::cin >> input;
+
+    // Try to parse as integer using standard library first
+    try {
+        size_t pos;
+        int value = std::stoi(input, &pos);
+        if (pos == input.length()) {
+            state.setValue(var, value);
+            return;
+        }
+    } catch (...) {
+        // Continue to error handling
+    }
+
+    // If parsing fails, show INVALID NUMBER and re-prompt
+    std::cout << "INVALID NUMBER" << std::endl;
+    std::cout << "? ";
+    std::cin >> input;
+
+    try {
+        size_t pos;
+        int value = std::stoi(input, &pos);
+        if (pos == input.length()) {
+            state.setValue(var, value);
+            return;
+        }
+    } catch (...) {
+        // If still fails, throw error
+        error("INVALID NUMBER");
+    }
 }
 
 /* Implementation of EndStatement */
